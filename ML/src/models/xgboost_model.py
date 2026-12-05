@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-from src.evaluation.baseline import _eligible
-from src.integration.model_a import MODEL_A_FEATURE_COLUMNS
+from ..evaluation.baseline import _eligible
+from ..integration.model_a import MODEL_A_FEATURE_COLUMNS
 
 
 THRESHOLD = 0.5

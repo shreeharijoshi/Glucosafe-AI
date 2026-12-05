@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.data.manchester import ManchesterDataset
-from src.features.glucose import build_glucose_features
-from src.targets.builder import build_glucose_targets
+from ..data.manchester import ManchesterDataset
+from ..features.glucose import build_glucose_features
+from ..targets.builder import build_glucose_targets
 
 
 MODEL_A_FEATURE_COLUMNS = (

@@ -1,7 +1,7 @@
 ### Entry file ###
 
 from fastapi import FastAPI, APIRouter
-from routers import carb_count
+from routers import auth, carb_count, prediction
 from starlette import status
 
 app = FastAPI()
@@ -11,3 +11,5 @@ def test_health():
     return {"status":"healthy"}
 
 app.include_router(carb_count.router)
+app.include_router(auth.router)
+app.include_router(prediction.router)

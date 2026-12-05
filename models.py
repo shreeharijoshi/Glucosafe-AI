@@ -1,10 +1,10 @@
 from typing import Optional
 import decimal
 
-from sqlalchemy import BigInteger, Double, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, DateTime, Double, ForeignKeyConstraint, Index, Integer, String, Text
+from datetime import datetime
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
-
 
 class NutrientI(Base):
     __tablename__ = 'nutrient_i'
@@ -46,16 +46,16 @@ class NutrientS(Base):
     iron_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     copper_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     selenium_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    chromium_mg: Mapped[Optional[int]] = mapped_column(Integer)
+    chromium_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     manganese_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     molybdenum_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     zinc_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    vita_ug: Mapped[Optional[int]] = mapped_column(Integer)
+    vita_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     vite_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     vitd2_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    vitd3_ug: Mapped[Optional[int]] = mapped_column(Integer)
+    vitd3_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     vitk1_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    vitk2_ug: Mapped[Optional[int]] = mapped_column(Integer)
+    vitk2_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     folate_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     vitb1_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     vitb2_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
@@ -77,7 +77,7 @@ class NutrientS(Base):
     unit_serving_sfa_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_mufa_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_pufa_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    unit_serving_cholesterol_mg: Mapped[Optional[int]] = mapped_column(Integer)
+    unit_serving_cholesterol_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_calcium_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_phosphorus_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_magnesium_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
@@ -90,12 +90,12 @@ class NutrientS(Base):
     unit_serving_manganese_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_molybdenum_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_zinc_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    unit_serving_vita_ug: Mapped[Optional[int]] = mapped_column(Integer)
+    unit_serving_vita_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vite_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vitd2_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    unit_serving_vitd3_ug: Mapped[Optional[int]] = mapped_column(Integer)
+    unit_serving_vitd3_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vitk1_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
-    unit_serving_vitk2_ug: Mapped[Optional[int]] = mapped_column(Integer)
+    unit_serving_vitk2_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_folate_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vitb1_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vitb2_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
@@ -106,3 +106,32 @@ class NutrientS(Base):
     unit_serving_vitb9_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vitc_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_carotenoids_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
+
+
+class Users(Base):
+    __tablename__ = 'users'
+    __table_args__ = (
+        Index('username', 'username', unique=True),
+    )
+
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    username: Mapped[Optional[str]] = mapped_column(String(50), unique=True)
+    email: Mapped[Optional[str]] = mapped_column(String(254))
+    hash_password: Mapped[Optional[str]] = mapped_column(String(255))
+
+    readings: Mapped[list['Readings']] = relationship('Readings', back_populates='user')
+
+
+class Readings(Base):
+    __tablename__ = 'readings'
+    __table_args__ = (
+        ForeignKeyConstraint(['user_id'], ['users.user_id'], name='fk_users'),
+        Index('fk_users', 'user_id')
+    )
+
+    reading_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    reading: Mapped[Optional[float]] = mapped_column(Double)
+    user_id: Mapped[Optional[int]] = mapped_column(Integer)
+    recorded_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+
+    user: Mapped[Optional['Users']] = relationship('Users', back_populates='readings')

@@ -9,7 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
-from src.integration.model_a import MODEL_A_FEATURE_COLUMNS
+from ..integration.model_a import MODEL_A_FEATURE_COLUMNS
 
 
 THRESHOLD = 0.5
