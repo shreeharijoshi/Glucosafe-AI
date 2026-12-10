@@ -6,3 +6,11 @@ rapidfuzz
 uvicorn
 pytest
 pytest-asyncio
+bcrypt
+PyJWT
+python-multipart
+python-dotenv
+numpy
+pandas
+xgboost
+scikit-learn==1.9.1

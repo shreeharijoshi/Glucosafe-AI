@@ -1,8 +1,9 @@
 from typing import Optional
 import decimal
+from datetime import datetime
 
-from sqlalchemy import BigInteger, Double, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import BigInteger, DateTime, Double, ForeignKeyConstraint, Index, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
 
@@ -106,3 +107,32 @@ class NutrientS(Base):
     unit_serving_vitb9_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_vitc_mg: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
     unit_serving_carotenoids_ug: Mapped[Optional[decimal.Decimal]] = mapped_column(Double(asdecimal=True))
+
+
+class Users(Base):
+    __tablename__ = 'users'
+    __table_args__ = (
+        Index('username', 'username', unique=True),
+    )
+
+    user_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    username: Mapped[Optional[str]] = mapped_column(String(50))
+    email: Mapped[Optional[str]] = mapped_column(String(254))
+    hash_password: Mapped[Optional[str]] = mapped_column(String(255))
+
+    readings: Mapped[list['Readings']] = relationship('Readings', back_populates='user')
+
+
+class Readings(Base):
+    __tablename__ = 'readings'
+    __table_args__ = (
+        ForeignKeyConstraint(['user_id'], ['users.user_id'], name='fk_users'),
+        Index('fk_users', 'user_id')
+    )
+
+    reading_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    reading: Mapped[Optional[float]] = mapped_column(Double)
+    user_id: Mapped[Optional[int]] = mapped_column(Integer)
+    recorded_at: Mapped[Optional[datetime]] = mapped_column(DateTime)
+
+    user: Mapped[Optional['Users']] = relationship('Users', back_populates='readings')
